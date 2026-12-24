@@ -3,6 +3,9 @@
   "version": "0.2.1",
   "description": "Pokemon TCG game simulator",
   "scripts": {
+    "practice": "bun practice/server.mjs",
+    "opponent": "bun practice/seat.mjs",
+    "test:practice": "bun test practice/check.test.mjs",
     "start": "node start.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

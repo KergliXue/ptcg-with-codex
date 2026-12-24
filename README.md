@@ -1,5 +1,15 @@
 # RyuuPlay
 
+## 和 Codex 练牌
+
+1. 在 Windows 上双击 `start-practice.cmd`，保持窗口打开。已有 Bun 1.3 时也可直接运行 `bun practice/server.mjs`。练牌模式无需安装原版项目依赖。仅有 Node.js 和 npm 时，脚本会通过 npx 提示下载 Bun 1.3.14。
+2. 打开 [双人练牌室](http://127.0.0.1:12022/)，默认是 09 马长（谢米、铁包袱）对 01 多龙黑夜。点击「开始对练」。
+3. 用同一台电脑的 Codex 打开这个仓库目录，发「我练 09 马长，你用 01 多龙黑夜。按 practice/README.md 接对手席，开打，打完复盘。」要让 Codex 自己选起手阵容，请在开局前关闭「对手自动布阵」。
+
+练牌服务只监听本机。对手在当前 Codex 对话里行动，对话结束后可说「到你了」继续。对局和复盘保存在本机，换电脑拉取代码不会同步存档。详见 [9 套预设、对手操作与复盘](practice/README.md)。
+
+## 原版 RyuuPlay
+
 ![logo](packages/cordova/res/mipmap-xxxhdpi/ic_launcher_round.png)
 
 [![Strider](https://strider.kuro.ryuu.eu/keeshii/ryuu-play/badge?branch=master)](https://strider.kuro.ryuu.eu/keeshii/ryuu-play/)
