@@ -12,9 +12,9 @@
 
 <div class="ptcg-prompt-actions">
   <button mat-raised-button [disabled]="gameState.deleted" (click)="cancel()">
-    {{ 'BUTTON_CANCEL' | translate }}
+    {{ (prompt.message.toString() === 'GO_FIRST' ? 'PRACTICE_GO_SECOND' : 'BUTTON_CANCEL') | translate }}
   </button>
   <button mat-raised-button color="primary" [disabled]="gameState.deleted" (click)="confirm()">
-    {{ 'BUTTON_OK' | translate }}
+    {{ (prompt.message.toString() === 'GO_FIRST' ? 'PRACTICE_GO_FIRST' : 'BUTTON_OK') | translate }}
   </button>
 </div>

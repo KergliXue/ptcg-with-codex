@@ -1,0 +1,88 @@
+{
+  "benchmark": "p0-practice-engine-baseline",
+  "generatedAt": "2026-12-25T03:40:16.254Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M1 Max",
+    "logicalCpus": 10,
+    "totalRamGiB": 32,
+    "bun": "1.3.14"
+  },
+  "caveats": [
+    "pass-only full games measure engine throughput, not competitive strength",
+    "timings are wall-clock on a shared machine and vary between runs",
+    "state-clone cost is measured through vendor Simulator (which also constructs a Store)",
+    "practice Match replay restores state by replaying action history, not by snapshot loading"
+  ],
+  "results": {
+    "setup": {
+      "games": 200,
+      "totalMs": 550.54,
+      "msPerGame": 2.753,
+      "gamesPerSecond": 363.3
+    },
+    "view": {
+      "calls": 20000,
+      "totalMs": 104.49,
+      "microsecondsPerCall": 5.22
+    },
+    "stateClone": {
+      "samples": 100,
+      "totalMs": 11.92,
+      "msPerClone": 0.119,
+      "note": "new Simulator(state) deep-clones the full State and builds a Store",
+      "fixture": "after setup, turn 1, no pending prompts"
+    },
+    "stateSerialization": {
+      "samples": 20,
+      "payloadBytes": 45799,
+      "serializeMsPerCall": 0.931,
+      "deserializeMsPerCall": 8.755,
+      "cardNamesCount": 120,
+      "note": "full state includes both players private zones; never send this payload to a player or LLM",
+      "roundTripPlayerHands": [
+        7,
+        6
+      ]
+    },
+    "passOnlyGames": {
+      "games": 20,
+      "finishedGames": 20,
+      "actions": 1871,
+      "totalMs": 4970.32,
+      "actionsPerSecond": 376.4,
+      "gamesPerSecond": 4.02,
+      "avgHistoryRowsPerGame": 96.3,
+      "maxActionsPerGame": 400,
+      "note": "lower-bound throughput; pass-only policy ends turns without playing cards"
+    },
+    "replay": {
+      "games": 20,
+      "steps": 1926,
+      "totalMs": 4834.99,
+      "msPerStep": 2.51,
+      "msPerGame": 241.75,
+      "viewMismatches": 0
+    },
+    "retained": {
+      "setupMatches": 200,
+      "passMatches": 20,
+      "cloneSimulators": 100
+    }
+  },
+  "memoryMiB": {
+    "before": {
+      "heapUsedMiB": 1.6,
+      "rssMiB": 75.5
+    },
+    "afterSetup200": {
+      "heapUsedMiB": 43.7,
+      "rssMiB": 171.8
+    },
+    "afterPassGames": {
+      "heapUsedMiB": 73.7,
+      "rssMiB": 480.9
+    }
+  }
+}

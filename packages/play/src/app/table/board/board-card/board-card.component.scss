@@ -97,3 +97,40 @@ $ptcg-energy-card-offset: 15%;
     transform: translateX(-100%) rotate(180deg);
   }
 }
+
+.ptcg-attached-energy {
+  align-items: center;
+  background: #102a38;
+  border: 1px solid #8bd4dd;
+  border-radius: 10px;
+  bottom: 0;
+  color: #fff;
+  display: flex;
+  gap: 2px;
+  left: 50%;
+  padding: 2px 4px;
+  pointer-events: auto;
+  position: absolute;
+  transform: translate(-50%, 45%);
+  white-space: nowrap;
+  z-index: 1;
+
+  :host-context(.upside-down) & {
+    transform: translate(-50%, 45%) rotate(180deg);
+  }
+}
+
+.ptcg-attached-energy-icon {
+  display: grid;
+  height: 20px;
+  place-items: center;
+  width: 20px;
+
+  ptcg-energy { scale: .72; }
+}
+
+.ptcg-attached-energy-special {
+  color: #ffdd8b;
+  font-size: 17px;
+  line-height: 1;
+}

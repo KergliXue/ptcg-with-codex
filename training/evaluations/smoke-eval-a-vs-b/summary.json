@@ -1,0 +1,107 @@
+{
+  "format": "ptcg-eval-v1",
+  "evalId": "smoke-eval-a-vs-b",
+  "createdAt": "2026-12-25T05:53:39.065Z",
+  "root": "/Users/kerglixue/Documents/Code/ptcg-with-codex/training",
+  "a": {
+    "spec": "dragapult01-a",
+    "kind": "trained",
+    "runId": "dragapult01-a",
+    "checkpoint": "iter-010",
+    "iteration": 10,
+    "label": "多龙01 · 模型A · iter-010"
+  },
+  "b": {
+    "spec": "dragapult01-b",
+    "kind": "trained",
+    "runId": "dragapult01-b",
+    "checkpoint": "iter-010",
+    "iteration": 10,
+    "label": "多龙01 · 模型B · iter-010"
+  },
+  "config": {
+    "gamesPerOrientation": 2,
+    "totalGames": 4,
+    "sample": false,
+    "seatSwapped": true,
+    "maxSteps": 400,
+    "seedPrefix": "eval:smoke-eval-a-vs-b",
+    "labelOrientation": "a/b are policies, not fixed seats; orientations a1 and a2 swap seats"
+  },
+  "games": 4,
+  "seeds": 2,
+  "aWins": 2,
+  "bWins": 2,
+  "draws": 0,
+  "truncated": 0,
+  "aWinRate": 0.5,
+  "bWinRate": 0.5,
+  "aWinRateDecided": 0.5,
+  "bWinRateDecided": 0.5,
+  "aCI95": [
+    0.15003898915214947,
+    0.8499610108478506
+  ],
+  "bCI95": [
+    0.15003898915214947,
+    0.8499610108478506
+  ],
+  "seconds": 0.2,
+  "hardware": {
+    "cpus": 10,
+    "cpuModel": "Apple M1 Max",
+    "platform": "darwin 27.3.0",
+    "totalMemGiB": 32,
+    "bun": "1.3.14"
+  },
+  "results": [
+    {
+      "gameId": "smoke-eval-a-vs-b__000__a1",
+      "seed": "eval:smoke-eval-a-vs-b:0",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 18,
+      "turns": 6,
+      "truncated": false,
+      "durationMs": 108
+    },
+    {
+      "gameId": "smoke-eval-a-vs-b__000__a2",
+      "seed": "eval:smoke-eval-a-vs-b:0",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 131,
+      "turns": 59,
+      "truncated": false,
+      "durationMs": 484
+    },
+    {
+      "gameId": "smoke-eval-a-vs-b__001__a1",
+      "seed": "eval:smoke-eval-a-vs-b:1",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 157,
+      "turns": 90,
+      "truncated": false,
+      "durationMs": 733
+    },
+    {
+      "gameId": "smoke-eval-a-vs-b__001__a2",
+      "seed": "eval:smoke-eval-a-vs-b:1",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 183,
+      "turns": 99,
+      "truncated": false,
+      "durationMs": 652
+    }
+  ]
+}

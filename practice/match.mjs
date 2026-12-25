@@ -1,6 +1,7 @@
 import * as G from './core.ts';
-import { library, deck, move, title } from './library.ts';
+import { library, deck, move, title, validateDeck } from './library.ts';
 import { randomInt } from 'node:crypto';
+import { normalizeSeed, seededRandom } from './rng.mjs';
 
 const assert = (cond, msg = '请检查选择的数量和目标') => {
   if (!cond) throw Error(msg);
@@ -32,15 +33,18 @@ function board(player, own) {
     slots: positions(player).map((slot) => {
       const c = slot.getPokemonCard();
       if (!c || !shown(slot, own)) return null;
-      const attacks = [...c.attacks, ...slot.tools.flatMap((t) => t.attacks || [])];
+      const attacks = [
+        ...c.attacks.map(a => move(a, c)),
+        ...slot.tools.flatMap(t => (t.attacks || []).map(a => move(a, t))),
+      ];
       return {
         key: title(c),
         damage: slot.damage,
         hp: c.hp + slot.hpBonus,
         stack: slot.cards.map(title),
         conditions: slot.specialConditions.map((t) => G.SpecialCondition[t]),
-        powers: c.powers.filter((a) => a.useWhenInPlay).map(move),
-        attacks: attacks.map(move),
+        powers: c.powers.filter((a) => a.useWhenInPlay).map(a => move(a, c)),
+        attacks,
       };
     }),
   };
@@ -96,7 +100,25 @@ function question(p, s) {
   )
     q.peek = list.map(title);
   if (type === 'Order cards') q.min = q.max = list.length;
-  if (type === 'Choose energy') q.cost = p.cost.map((t) => G.CardType[t]);
+  if (type === 'Choose energy') {
+    q.cost = p.cost.map((t) => G.CardType[t]);
+    q.energy = p.energy.map(({ card, provides }) => ({
+      key: title(card), provides: provides.map((t) => G.CardType[t]), provideAmount: 1,
+    }));
+  }
+  if (type === 'Attach energy') {
+    q.sameTarget = !!o.sameTarget;
+    q.differentTargets = !!o.differentTargets;
+  }
+  if (type === 'Put damage' || type === 'Move damage') {
+    q.limits = p.maxAllowedDamage?.flatMap(({ target: t, damage }) => {
+      const player = t.player === G.PlayerType.BOTTOM_PLAYER ? me : other;
+      const index = t.slot === G.SlotType.ACTIVE ? 0 : t.index + 1;
+      const slot = positions(player)[index];
+      return slot && shown(slot, player === me)
+        ? [{ position: (player === me ? 'm' : 'o') + index, damage }] : [];
+    }) || [];
+  }
   if (type === 'Choose attack') {
     q.choices = p.cards.flatMap((c, i) =>
       c.attacks
@@ -189,10 +211,16 @@ function decode(p, value, s) {
 // Record randomness privately so refreshing, restarting and rejected moves
 // never reroll a draw. The engine reduces actions synchronously.
 export class Match {
-  constructor(ids, quick = true, history = []) {
+  constructor(ids, quick = true, history = [], decks, seed = null) {
     this.ids = ids;
+    this.decks = ids.map((id, i) => {
+      const preset = deck(id);
+      return decks?.[i] == null ? preset : validateDeck(decks[i]);
+    });
     this.quick = quick;
     this.history = history;
+    this.seed = normalizeSeed(seed);
+    this.rng = null;
     this.restore();
     if (!history.length) this.act(0, ['start']);
   }
@@ -200,13 +228,43 @@ export class Match {
     this.store = new G.Store({ onStateChange() {} });
     this.store.state.rules.firstTurnUseSupporter = false;
     this.log = [];
-    for (const row of this.history) this.reduce(row, true);
+    this.checkpoints = [];
+    // A seeded match must restart its RNG from the seed and advance it by
+    // exactly the rolls in the recorded history. This makes rewind/restore
+    // deterministic and rejects a seed that does not match the tape.
+    this.rng = this.seed === null ? null : seededRandom(this.seed);
+    for (const row of this.history) {
+      this.checkpoints.push(this.checkpoint(row));
+      this.reduce(row, true);
+    }
   }
+  checkpoint(row) {
+    return { turn: this.s.turn, seat: row.seat, operation: row.cmd[0] };
+  }
+  rewind(index) {
+    assert(Number.isInteger(index) && index > 0 && index < this.history.length, '找不到可回溯的操作');
+    return new Match(this.ids, this.quick, this.history.slice(0, index), this.decks, this.seed);
+  }
+  // True when the pending prompt of this seat accepts the raw, player-visible
+  // answer payload. This is the same conversion/validation path used by act().
+  canAnswer(seat, raw) {
+    const prompt = unresolved(this.s).find((p) => p.playerId === seat);
+    if (!prompt) return false;
+    try {
+      const result = decode(prompt, raw, this.s);
+      return prompt.validate(result, this.s);
+    } catch {
+      return false;
+    }
+  }
+
   act(seat, cmd) {
     const row = { seat, cmd, rolls: [] };
+    const checkpoint = this.checkpoint(row);
     try {
       this.reduce(row, false);
       this.history.push(row);
+      this.checkpoints.push(checkpoint);
     } catch (e) {
       this.restore();
       throw e;
@@ -216,7 +274,11 @@ export class Match {
     const original = Math.random;
     let n = 0;
     Math.random = () => {
-      if (!replay) row.rolls.push(randomInt(2 ** 46) / 2 ** 46);
+      if (!replay) {
+        const roll = this.rng ? this.rng() : randomInt(2 ** 46) / 2 ** 46;
+        row.rolls.push(roll);
+        return roll;
+      }
       assert(n < row.rolls.length, '无法重放随机事件');
       return row.rolls[n++];
     };
@@ -225,6 +287,13 @@ export class Match {
       this.settle();
     } finally {
       Math.random = original;
+      if (replay && this.rng) {
+        // Consume the same PRNG calls from the seed and verify the tape. This
+        // is what lets a record be replayed from seed alone or resumed.
+        for (const roll of row.rolls) {
+          assert(this.rng() === roll, 'seed 与历史随机记录不一致');
+        }
+      }
     }
   }
   get s() {
@@ -291,8 +360,8 @@ export class Match {
     const [op, arg, slot = 0] = cmd;
     if (seat === 0) {
       assert(op === 'start');
-      this.ids.forEach((id, i) =>
-        this.store.dispatch(new G.AddPlayerAction(i + 1, i ? 'Codex' : '玩家', deck(id))),
+      this.decks.forEach((cards, i) =>
+        this.store.dispatch(new G.AddPlayerAction(i + 1, i ? 'Codex' : '玩家', cards)),
       );
       return;
     }
@@ -337,6 +406,20 @@ export class Match {
         label = title(card) + ' · ' + move(a).label;
         break;
       }
+      case 'trainer': {
+        const card = positions(me)[slot].tools.find(card => card.name === arg || title(card) === arg);
+        assert(card);
+        action = new G.UseTrainerAbilityAction(seat, card.name, t);
+        label = title(card);
+        break;
+      }
+      case 'reorder-hand':
+        assert(Array.isArray(arg) && arg.length === me.hand.cards.length &&
+          new Set(arg).size === arg.length && arg.every(i => Number.isInteger(i) && i >= 0 && i < arg.length));
+        return this.store.dispatch(new G.ReorderHandAction(seat, arg));
+      case 'reorder-bench':
+        assert(Number.isInteger(arg) && arg >= 0 && arg < me.bench.length && slot < me.bench.length);
+        return this.store.dispatch(new G.ReorderBenchAction(seat, arg, slot));
       case 'retreat':
         assert(Number.isInteger(arg) && me.bench[arg - 1]?.getPokemonCard());
         action = new G.RetreatAction(seat, arg - 1);
@@ -375,9 +458,10 @@ export class Match {
       other: board(other, false),
       playable: me.hand.cards.flatMap((c, i) => (me.playableCardIds.includes(c.id) ? [i] : [])),
       log: this.log
+        .map(({ turn, line, only }, id) => ({ turn, line, only, id: id + 1 }))
         .filter((l) => !l.only || l.only === seat)
         .slice(-90)
-        .map(({ turn, line }) => ({ turn, line })),
+        .map(({ turn, line, id }) => ({ turn, line, id })),
     };
   }
 }

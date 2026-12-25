@@ -1,0 +1,40 @@
+[dragapult01-a] iter 1/60 games 8 steps 1633 win 4:4 draw 0 trunc 0 steps/s 189.1 policy -0.00624 value 0.27693 entropy 1.49851 
+[dragapult01-a] iter 2/60 games 8 steps 1640 win 6:2 draw 0 trunc 0 steps/s 180 policy -0.00579 value 0.24925 entropy 1.49988 
+[dragapult01-a] iter 3/60 games 8 steps 1527 win 3:5 draw 0 trunc 0 steps/s 198.3 policy -0.00332 value 0.25716 entropy 1.38476 
+[dragapult01-a] iter 4/60 games 8 steps 1694 win 6:2 draw 0 trunc 0 steps/s 163.9 policy -0.00433 value 0.24661 entropy 1.39331 
+[dragapult01-a] iter 5/60 games 8 steps 1623 win 4:4 draw 0 trunc 0 steps/s 167.2 policy -0.00507 value 0.23757 entropy 1.28305 checkpoint iter-005
+[dragapult01-a] iter 6/60 games 8 steps 1622 win 2:6 draw 0 trunc 0 steps/s 149.6 policy -0.00459 value 0.25554 entropy 1.41607 
+[dragapult01-a] iter 7/60 games 8 steps 1560 win 5:3 draw 0 trunc 0 steps/s 120.4 policy -0.00593 value 0.2295 entropy 1.40398 
+[dragapult01-a] iter 8/60 games 8 steps 1624 win 3:5 draw 0 trunc 0 steps/s 146.2 policy -0.00541 value 0.22002 entropy 1.34254 
+[dragapult01-a] iter 9/60 games 8 steps 1646 win 3:5 draw 0 trunc 0 steps/s 158.2 policy -0.00319 value 0.31815 entropy 1.38896 
+[dragapult01-a] iter 10/60 games 8 steps 1634 win 5:3 draw 0 trunc 0 steps/s 141 policy -0.00568 value 0.3118 entropy 1.39796 checkpoint iter-010
+[dragapult01-a] iter 11/60 games 8 steps 1825 win 6:2 draw 0 trunc 0 steps/s 96 policy -0.00385 value 0.22162 entropy 1.35043 
+[dragapult01-a] iter 12/60 games 8 steps 1785 win 5:3 draw 0 trunc 0 steps/s 138.4 policy -0.00671 value 0.26084 entropy 1.32791 
+[dragapult01-a] iter 13/60 games 8 steps 1825 win 4:4 draw 0 trunc 0 steps/s 100.4 policy -0.00501 value 0.23222 entropy 1.35737 
+[dragapult01-a] iter 14/60 games 8 steps 1759 win 1:7 draw 0 trunc 0 steps/s 90.9 policy -0.00357 value 0.20632 entropy 1.32053 
+[dragapult01-a] iter 15/60 games 8 steps 1710 win 6:2 draw 0 trunc 0 steps/s 101.4 policy -0.0058 value 0.25161 entropy 1.41222 checkpoint iter-015
+[dragapult01-a] iter 16/60 games 8 steps 1546 win 4:4 draw 0 trunc 0 steps/s 101.9 policy -0.00489 value 0.26882 entropy 1.42738 
+[dragapult01-a] iter 17/60 games 8 steps 1673 win 3:5 draw 0 trunc 0 steps/s 98 policy -0.00605 value 0.18707 entropy 1.2478 
+[dragapult01-a] iter 18/60 games 8 steps 1687 win 3:5 draw 0 trunc 0 steps/s 115.2 policy -0.00649 value 0.25053 entropy 1.35075 
+[dragapult01-a] iter 19/60 games 8 steps 1771 win 4:4 draw 0 trunc 0 steps/s 79.3 policy -0.0045 value 0.29607 entropy 1.38698 
+[dragapult01-a] iter 20/60 games 8 steps 1561 win 5:3 draw 0 trunc 0 steps/s 95.6 policy -0.0067 value 0.25178 entropy 1.28993 checkpoint iter-020
+[dragapult01-a] iter 21/60 games 8 steps 1738 win 2:6 draw 0 trunc 0 steps/s 69.4 policy -0.00415 value 0.22034 entropy 1.2969 
+[dragapult01-a] iter 22/60 games 8 steps 1758 win 6:2 draw 0 trunc 0 steps/s 86.7 policy -0.00343 value 0.2309 entropy 1.35028 
+[dragapult01-a] iter 23/60 games 8 steps 1958 win 2:6 draw 0 trunc 0 steps/s 80.5 policy -0.00596 value 0.20745 entropy 1.34877 
+[dragapult01-a] iter 24/60 games 8 steps 2010 win 7:1 draw 0 trunc 0 steps/s 77.3 policy -0.00524 value 0.21961 entropy 1.30191 
+[dragapult01-a] iter 25/60 games 8 steps 1786 win 4:4 draw 0 trunc 0 steps/s 88.8 policy -0.00422 value 0.25109 entropy 1.2754 checkpoint iter-025
+[dragapult01-a] iter 26/60 games 8 steps 1803 win 5:3 draw 0 trunc 0 steps/s 62.4 policy -0.00647 value 0.18401 entropy 1.23613 
+[dragapult01-a] iter 27/60 games 8 steps 1690 win 4:4 draw 0 trunc 0 steps/s 69 policy -0.00316 value 0.2261 entropy 1.34008 
+[dragapult01-a] iter 28/60 games 8 steps 1885 win 3:5 draw 0 trunc 0 steps/s 63.3 policy -0.00639 value 0.22946 entropy 1.18404 
+[dragapult01-a] iter 29/60 games 8 steps 2211 win 5:3 draw 0 trunc 0 steps/s 54.7 policy -0.00477 value 0.17282 entropy 1.13947 
+[dragapult01-a] iter 30/60 games 8 steps 1830 win 6:2 draw 0 trunc 0 steps/s 54.3 policy -0.00539 value 0.2265 entropy 1.20384 checkpoint iter-030
+[dragapult01-a] iter 31/60 games 8 steps 1755 win 6:2 draw 0 trunc 0 steps/s 75.2 policy -0.00426 value 0.32445 entropy 1.32586 
+[dragapult01-a] iter 32/60 games 8 steps 1812 win 4:4 draw 0 trunc 0 steps/s 49.3 policy -0.00591 value 0.2374 entropy 1.17117 
+[dragapult01-a] iter 33/60 games 8 steps 1576 win 5:3 draw 0 trunc 0 steps/s 59.7 policy -0.00462 value 0.33334 entropy 1.27777 
+[dragapult01-a] iter 34/60 games 8 steps 1632 win 2:6 draw 0 trunc 0 steps/s 52.1 policy -0.00647 value 0.23087 entropy 1.25582 
+[dragapult01-a] iter 35/60 games 8 steps 1826 win 3:5 draw 0 trunc 0 steps/s 64.8 policy -0.00912 value 0.27604 entropy 1.22513 checkpoint iter-035
+[dragapult01-a] iter 36/60 games 8 steps 1674 win 4:4 draw 0 trunc 0 steps/s 48.8 policy -0.00542 value 0.26153 entropy 1.21986 
+[dragapult01-a] iter 37/60 games 8 steps 1739 win 6:2 draw 0 trunc 0 steps/s 62.5 policy -0.00577 value 0.21312 entropy 1.25862 
+[dragapult01-a] iter 38/60 games 8 steps 1587 win 4:4 draw 0 trunc 0 steps/s 51.6 policy -0.00344 value 0.21986 entropy 1.28358 
+[dragapult01-a] iter 39/60 games 8 steps 1801 win 5:3 draw 0 trunc 0 steps/s 43.9 policy -0.00532 value 0.28216 entropy 1.31218 
+[dragapult01-a] iter 40/60 games 8 steps 1474 win 3:5 draw 0 trunc 0 steps/s 51.5 policy -0.00468 value 0.24352 entropy 1.27789 checkpoint iter-040

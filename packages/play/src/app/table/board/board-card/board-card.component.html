@@ -5,6 +5,16 @@
     (click)="onCardClick(energyCard, cardList)"></ptcg-card>
   </div>
 
+  <div class="ptcg-attached-energy" *ngIf="energyCards.length">
+    <div *ngFor="let energyCard of energyCards" class="ptcg-attached-energy-icon"
+      [attr.title]="energyCard.name" [attr.aria-label]="energyCard.name">
+      <ptcg-energy *ngIf="energyIcon(energyCard) !== undefined; else specialEnergy"
+        [type]="energyIcon(energyCard)"></ptcg-energy>
+      <ng-template #specialEnergy><span class="ptcg-attached-energy-special">★</span></ng-template>
+    </div>
+    <span *ngIf="moreEnergies > 0">+{{ moreEnergies }}</span>
+  </div>
+
   <div class="ptcg-energy-more" *ngIf="moreEnergies > 0">
     <ptcg-badge color="primary">
       {{ 'TABLE_MORE_ENERGY' | translate: { count: moreEnergies } }}

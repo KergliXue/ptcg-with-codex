@@ -7,6 +7,7 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
 
 import { ApiModule } from './api/api.module';
+import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { DeckModule } from './deck/deck.module';
 import { GamesModule } from './games/games.module';
@@ -26,6 +27,7 @@ import { TableModule } from './table/table.module';
   ],
   imports: [
     ApiModule,
+    AppRoutingModule,
     BrowserModule,
     DeckModule,
     GamesModule,

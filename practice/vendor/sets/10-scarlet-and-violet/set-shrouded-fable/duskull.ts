@@ -1,6 +1,6 @@
 import { PokemonCard } from '../../../game/store/card/pokemon-card';
 import { Stage, CardType, SuperType } from '../../../game/store/card/card-types';
-import { StoreLike, State, PokemonCardList, Card, ChooseCardsPrompt, GameMessage, GameError } from '../../../game';
+import { StoreLike, State, PokemonCardList, Card, ChooseCardsPrompt, GameMessage } from '../../../game';
 import { Effect } from '../../../game/store/effects/effect';
 import { AttackEffect } from '../../../game/store/effects/game-effects';
 import { WAS_ATTACK_USED } from '../../../game/store/prefabs/prefabs';
@@ -11,11 +11,16 @@ function* useKingsOrder(next: Function, store: StoreLike, state: State,
   const slots: PokemonCardList[] = player.bench.filter(b => b.cards.length === 0);
   const max = Math.min(slots.length, 3);
 
-  const hasDuskullInDiscard = player.hand.cards.some(c => {
+  // "Put up to 3 Duskull from your discard pile onto your Bench." If there is
+  // no Duskull in the discard pile (or no free Bench slot), the attack is still
+  // legal and simply does nothing. Previously this checked the hand and threw
+  // CANNOT_USE_POWER, which both contradicted the card text and crashed the
+  // turn when the attack was selected.
+  const hasDuskullInDiscard = player.discard.cards.some(c => {
     return c instanceof PokemonCard && c.name === 'Duskull';
   });
-  if (!hasDuskullInDiscard) {
-    throw new GameError(GameMessage.CANNOT_USE_POWER);
+  if (!hasDuskullInDiscard || max === 0) {
+    return;
   }
 
   let cards: Card[] = [];

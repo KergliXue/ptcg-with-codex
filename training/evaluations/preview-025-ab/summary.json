@@ -1,0 +1,203 @@
+{
+  "format": "ptcg-eval-v1",
+  "evalId": "preview-025-ab",
+  "createdAt": "2026-12-25T06:00:55.156Z",
+  "root": "/Users/kerglixue/Documents/Code/ptcg-with-codex/training",
+  "a": {
+    "spec": "dragapult01-a:25",
+    "kind": "trained",
+    "runId": "dragapult01-a",
+    "checkpoint": "iter-025",
+    "iteration": 25,
+    "label": "多龙01 · 模型A · iter-025"
+  },
+  "b": {
+    "spec": "dragapult01-b:25",
+    "kind": "trained",
+    "runId": "dragapult01-b",
+    "checkpoint": "iter-025",
+    "iteration": 25,
+    "label": "多龙01 · 模型B · iter-025"
+  },
+  "config": {
+    "gamesPerOrientation": 6,
+    "totalGames": 12,
+    "sample": false,
+    "seatSwapped": true,
+    "maxSteps": 400,
+    "seedPrefix": "eval:preview-025-ab",
+    "labelOrientation": "a/b are policies, not fixed seats; orientations a1 and a2 swap seats"
+  },
+  "games": 12,
+  "seeds": 6,
+  "aWins": 8,
+  "bWins": 4,
+  "draws": 0,
+  "truncated": 0,
+  "aWinRate": 0.6666666666666666,
+  "bWinRate": 0.3333333333333333,
+  "aWinRateDecided": 0.6666666666666666,
+  "bWinRateDecided": 0.3333333333333333,
+  "aCI95": [
+    0.39062208887279953,
+    0.8618799089087867
+  ],
+  "bCI95": [
+    0.13812009109121315,
+    0.6093779111272004
+  ],
+  "seconds": 7.85,
+  "hardware": {
+    "cpus": 10,
+    "cpuModel": "Apple M1 Max",
+    "platform": "darwin 27.3.0",
+    "totalMemGiB": 32,
+    "bun": "1.3.14"
+  },
+  "results": [
+    {
+      "gameId": "preview-025-ab__000__a1",
+      "seed": "eval:preview-025-ab:0",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 45,
+      "turns": 36,
+      "truncated": false,
+      "durationMs": 779
+    },
+    {
+      "gameId": "preview-025-ab__000__a2",
+      "seed": "eval:preview-025-ab:0",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 111,
+      "turns": 73,
+      "truncated": false,
+      "durationMs": 1036
+    },
+    {
+      "gameId": "preview-025-ab__001__a1",
+      "seed": "eval:preview-025-ab:1",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 18,
+      "turns": 12,
+      "truncated": false,
+      "durationMs": 80
+    },
+    {
+      "gameId": "preview-025-ab__001__a2",
+      "seed": "eval:preview-025-ab:1",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 142,
+      "turns": 93,
+      "truncated": false,
+      "durationMs": 958
+    },
+    {
+      "gameId": "preview-025-ab__002__a1",
+      "seed": "eval:preview-025-ab:2",
+      "aSeat": 1,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "b",
+      "steps": 112,
+      "turns": 92,
+      "truncated": false,
+      "durationMs": 1167
+    },
+    {
+      "gameId": "preview-025-ab__002__a2",
+      "seed": "eval:preview-025-ab:2",
+      "aSeat": 2,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "a",
+      "steps": 26,
+      "turns": 17,
+      "truncated": false,
+      "durationMs": 196
+    },
+    {
+      "gameId": "preview-025-ab__003__a1",
+      "seed": "eval:preview-025-ab:3",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 90,
+      "turns": 65,
+      "truncated": false,
+      "durationMs": 476
+    },
+    {
+      "gameId": "preview-025-ab__003__a2",
+      "seed": "eval:preview-025-ab:3",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 151,
+      "turns": 92,
+      "truncated": false,
+      "durationMs": 1172
+    },
+    {
+      "gameId": "preview-025-ab__004__a1",
+      "seed": "eval:preview-025-ab:4",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 36,
+      "turns": 23,
+      "truncated": false,
+      "durationMs": 227
+    },
+    {
+      "gameId": "preview-025-ab__004__a2",
+      "seed": "eval:preview-025-ab:4",
+      "aSeat": 2,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "a",
+      "steps": 51,
+      "turns": 42,
+      "truncated": false,
+      "durationMs": 625
+    },
+    {
+      "gameId": "preview-025-ab__005__a1",
+      "seed": "eval:preview-025-ab:5",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 54,
+      "turns": 46,
+      "truncated": false,
+      "durationMs": 620
+    },
+    {
+      "gameId": "preview-025-ab__005__a2",
+      "seed": "eval:preview-025-ab:5",
+      "aSeat": 2,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "a",
+      "steps": 50,
+      "turns": 43,
+      "truncated": false,
+      "durationMs": 450
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { PokemonSlot, Card, CardList, SpecialCondition } from '@ptcg/common';
+import { PokemonSlot, Card, CardList, CardType, EnergyCard, EnergyType, SpecialCondition } from '@ptcg/common';
 
 const MAX_ENERGY_CARDS = 4;
 
@@ -113,6 +113,11 @@ export class BoardCardComponent {
         this.moreEnergies++;
       }
     }
+  }
+
+  public energyIcon(card: Card): CardType | undefined {
+    if (card instanceof EnergyCard && card.energyType === EnergyType.BASIC) return card.provides[0];
+    return undefined;
   }
 
   public onCardClick(card: Card, cardList: CardList) {

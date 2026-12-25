@@ -3,9 +3,10 @@
   "version": "0.2.1",
   "description": "Pokemon TCG game simulator",
   "scripts": {
+    "practice:import-chs": "bun practice/import-nodecg.mjs",
     "practice": "bun practice/server.mjs",
     "opponent": "bun practice/seat.mjs",
-    "test:practice": "bun test practice/check.test.mjs",
+    "test:practice": "bun test practice/check.test.mjs practice/chat.test.mjs practice/chs.test.mjs",
     "start": "node start.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
@@ -22,7 +23,11 @@
   "license": "MIT",
   "dependencies": {
     "@ptcg/server": "*",
-    "@ptcg/simple-bot": "*",
-    "@ptcg/sets": "*"
+    "@ptcg/sets": "*",
+    "@ptcg/simple-bot": "*"
+  },
+  "devDependencies": {
+    "webpack": "^5.94.0",
+    "webpack-dev-server": "^4.15.2"
   }
 }

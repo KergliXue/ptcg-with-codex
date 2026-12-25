@@ -43,6 +43,10 @@ if (op === 'review') {
   );
   process.exit(0);
 }
+if (op === 'checkpoints') {
+  console.log(JSON.stringify((await request('checkpoints')).checkpoints));
+  process.exit(0);
+}
 let state = await request('state');
 if (op === 'wait') {
   const until = Date.now() + 1000 * Number(args[0] || 120);

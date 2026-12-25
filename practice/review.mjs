@@ -87,7 +87,7 @@ function capture(v) {
 export function review(match) {
   if (!match.view(1).winner) throw Error('对局结束后才能复盘');
   const [first, ...rows] = match.history;
-  const copy = new Match(match.ids, match.quick, [first]);
+  const copy = new Match(match.ids, match.quick, [first], match.decks);
   let current = copy.view(1);
   const steps = [];
   for (const row of rows) {

@@ -38,6 +38,13 @@
             "namedChunks": true
           },
           "configurations": {
+            "practice-editor": {
+              "main": "src/practice-editor.ts",
+              "tsConfig": "src/tsconfig.practice-editor.json",
+              "outputPath": "dist/practice-editor",
+              "baseHref": "/editor/",
+              "sourceMap": false
+            },
             "production": {
               "fileReplacements": [
                 {

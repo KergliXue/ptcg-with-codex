@@ -8,7 +8,7 @@ import { DndSortableModule } from '@ng-dnd/sortable';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { AlertModule } from './alert/alert.module';
-import { AppRoutingModule } from '../app-routing.module';
+import { RouterModule } from '@angular/router';
 import { CardsModule } from './cards/cards.module';
 import { ContentComponent } from './content/content.component';
 import { EnergyComponent } from './cards/energy/energy.component';
@@ -25,7 +25,7 @@ import { ValidationModule } from './validation/validation.module';
 @NgModule({
   imports: [
     AlertModule,
-    AppRoutingModule,
+    RouterModule,
     BrowserAnimationsModule,
     CardsModule,
     FormsModule,
@@ -48,7 +48,7 @@ import { ValidationModule } from './validation/validation.module';
   ],
   exports: [
     AlertModule,
-    AppRoutingModule,
+    RouterModule,
     BrowserAnimationsModule,
     CardsModule,
     ContentComponent,

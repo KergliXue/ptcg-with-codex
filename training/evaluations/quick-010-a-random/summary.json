@@ -1,0 +1,130 @@
+{
+  "format": "ptcg-eval-v1",
+  "evalId": "quick-010-a-random",
+  "createdAt": "2026-12-25T05:54:05.351Z",
+  "root": "/Users/kerglixue/Documents/Code/ptcg-with-codex/training",
+  "a": {
+    "spec": "dragapult01-a:10",
+    "kind": "trained",
+    "runId": "dragapult01-a",
+    "checkpoint": "iter-010",
+    "iteration": 10,
+    "label": "多龙01 · 模型A · iter-010"
+  },
+  "b": {
+    "spec": "random",
+    "kind": "baseline",
+    "name": "random",
+    "label": "随机合法动作基线",
+    "runId": "baseline-random"
+  },
+  "config": {
+    "gamesPerOrientation": 3,
+    "totalGames": 6,
+    "sample": false,
+    "seatSwapped": true,
+    "maxSteps": 400,
+    "seedPrefix": "eval:quick-010-a-random",
+    "labelOrientation": "a/b are policies, not fixed seats; orientations a1 and a2 swap seats"
+  },
+  "games": 6,
+  "seeds": 3,
+  "aWins": 3,
+  "bWins": 3,
+  "draws": 0,
+  "truncated": 0,
+  "aWinRate": 0.5,
+  "bWinRate": 0.5,
+  "aWinRateDecided": 0.5,
+  "bWinRateDecided": 0.5,
+  "aCI95": [
+    0.1876163064826506,
+    0.8123836935173494
+  ],
+  "bCI95": [
+    0.1876163064826506,
+    0.8123836935173494
+  ],
+  "seconds": 5.47,
+  "hardware": {
+    "cpus": 10,
+    "cpuModel": "Apple M1 Max",
+    "platform": "darwin 27.3.0",
+    "totalMemGiB": 32,
+    "bun": "1.3.14"
+  },
+  "results": [
+    {
+      "gameId": "quick-010-a-random__000__a1",
+      "seed": "eval:quick-010-a-random:0",
+      "aSeat": 1,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "b",
+      "steps": 221,
+      "turns": 57,
+      "truncated": false,
+      "durationMs": 1148
+    },
+    {
+      "gameId": "quick-010-a-random__000__a2",
+      "seed": "eval:quick-010-a-random:0",
+      "aSeat": 2,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "a",
+      "steps": 198,
+      "turns": 41,
+      "truncated": false,
+      "durationMs": 888
+    },
+    {
+      "gameId": "quick-010-a-random__001__a1",
+      "seed": "eval:quick-010-a-random:1",
+      "aSeat": 1,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "a",
+      "steps": 251,
+      "turns": 74,
+      "truncated": false,
+      "durationMs": 1403
+    },
+    {
+      "gameId": "quick-010-a-random__001__a2",
+      "seed": "eval:quick-010-a-random:1",
+      "aSeat": 2,
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "b",
+      "steps": 211,
+      "turns": 60,
+      "truncated": false,
+      "durationMs": 947
+    },
+    {
+      "gameId": "quick-010-a-random__002__a1",
+      "seed": "eval:quick-010-a-random:2",
+      "aSeat": 1,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "b",
+      "steps": 71,
+      "turns": 18,
+      "truncated": false,
+      "durationMs": 307
+    },
+    {
+      "gameId": "quick-010-a-random__002__a2",
+      "seed": "eval:quick-010-a-random:2",
+      "aSeat": 2,
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "a",
+      "steps": 155,
+      "turns": 40,
+      "truncated": false,
+      "durationMs": 755
+    }
+  ]
+}
