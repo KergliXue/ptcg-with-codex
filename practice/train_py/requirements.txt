@@ -1,0 +1,6 @@
+# Install the CUDA wheel matching the machine's NVIDIA driver, e.g.:
+#   uv pip install --python .venv\Scripts\python.exe torch --torch-backend=auto
+# Validated with torch 2.16.0+cu132, numpy 2.5.5, pytest 9.2.0, Python 3.12.14.
+torch>=2.7
+numpy>=2.0
+pytest>=8.0

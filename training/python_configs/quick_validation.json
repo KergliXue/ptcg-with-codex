@@ -1,0 +1,38 @@
+{
+  "format": "ptcg-python-plan-v1",
+  "workers": 12,
+  "device": "cuda",
+  "runs": [
+    {
+      "runId": "dragapult01-a",
+      "resume": true
+    },
+    {
+      "runId": "dragapult01-b",
+      "resume": true
+    },
+    {
+      "runId": "dragapult09-c",
+      "label": "多龙01 vs 马长09 · 多龙方模型C（A:060暖启动）",
+      "seed": "dragapult09-c-v1",
+      "decks": [1, 9],
+      "deckNames": ["多龙巴鲁托 ex · 黑夜魔灵", "马长 · 谢米铁包袱"],
+      "mode": "asymmetric",
+      "learnerDeck": 1,
+      "opponent": "scripted",
+      "initFrom": "dragapult01-a:60",
+      "iterations": 60,
+      "gamesPerIter": 8,
+      "maxSteps": 400,
+      "epochs": 3,
+      "minibatch": 256,
+      "lr": 0.0003,
+      "entropyBeta": 0.01,
+      "entropyBetaEnd": 0.004,
+      "valueCoef": 0.5,
+      "clip": 0.2,
+      "gamma": 0.995,
+      "checkpointEvery": 5
+    }
+  ]
+}

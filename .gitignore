@@ -12,3 +12,10 @@ node_modules
 
 /database.sq3
 /practice/.local-*/
+
+# Python/PyTorch learning environment and bytecode
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/training/python_artifacts/worker-logs/
