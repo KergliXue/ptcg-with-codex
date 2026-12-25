@@ -150,6 +150,99 @@ export function scriptedPolicy(obs, actions = obs.actions) {
   return byKind.sort((a, b) => priority(a) - priority(b))[0].cmd;
 }
 
+// Tactical rule-based sparring opponent (especially tuned for 09 Machamp):
+// evolves Grimmsnarl/Froslass, plays search/draw/stadium, attaches Dark energy
+// to Grimmsnarl line or Munkidori (never Budew/Shaymin if better targets exist),
+// uses Munkidori Adrena-Brain when available, and attacks with highest damage.
+export function tacticalPolicy(obs, actions = obs.actions) {
+  const acts = actions;
+  const view = obs.view;
+  if (view.question) {
+    const q = view.question;
+    // Prefer choosing Marnie's Grimmsnarl line / Froslass / Munkidori on search prompts.
+    if (q.type === 'Choose cards' && Array.isArray(q.choices) && q.choices.length) {
+      const scoreCard = (key) => {
+        if (!key) return 0;
+        if (/长毛巨魔/.test(key)) return 10;
+        if (/雪妖女/.test(key)) return 9;
+        if (/诈唬魔|捣蛋小妖/.test(key)) return 8;
+        if (/愿增猿/.test(key)) return 7;
+        if (/雪童子/.test(key)) return 6;
+        if (/秘密箱|派帕|莉莉艾|奇树|老大/.test(key)) return 5;
+        if (/尖钉镇道馆|基本恶能量/.test(key)) return 4;
+        return 1;
+      };
+      const byVal = new Map(q.choices.map((c) => [c.value, c.key || c.label || '']));
+      let best = acts[0], bestScore = -1e9;
+      for (const a of acts) {
+        const raw = a.cmd[1];
+        if (!Array.isArray(raw)) continue;
+        const sc = raw.reduce((s, v) => s + scoreCard(byVal.get(v)), 0);
+        if (sc > bestScore) { bestScore = sc; best = a; }
+      }
+      return best.cmd;
+    }
+    return acts[0].cmd;
+  }
+
+  const me = view.me;
+  const hand = me.hand || [];
+  const slots = me.slots || [];
+
+  const scoreAction = (a) => {
+    const cmd = a.cmd;
+    if (a.kind === 'play') {
+      const card = hand[cmd[1]] || '';
+      const targetSlot = slots[cmd[2]];
+      const targetKey = targetSlot?.key || '';
+      if (/尖钉镇道馆|深钵镇/.test(card)) return 90;
+      if (/秘密箱|友好宝芬|宝可平板|高级球|神奇糖果|夜间担架|厉害钓竿|宝可装置/.test(card)) return 88;
+      if (/长毛巨魔|雪妖女|诈唬魔/.test(card)) return 86;
+      if (/派帕|莉莉艾的决心|奇树/.test(card)) return 82;
+      if (/气球|勇气护符|招式学习器进化/.test(card)) {
+        if (/长毛巨魔|愿增猿|诈唬魔/.test(targetKey)) return 80;
+        return 60;
+      }
+      if (/基本恶能量/.test(card)) {
+        const energyCount = (targetSlot?.stack || []).filter((c) => /能量/.test(c)).length;
+        if (/长毛巨魔|诈唬魔|捣蛋小妖/.test(targetKey) && energyCount < 2) return 78;
+        if (/愿增猿/.test(targetKey) && energyCount < 1) return 76;
+        if (/含羞苞|谢米/.test(targetKey)) return 25;
+        return 50;
+      }
+      if (/捣蛋小妖|雪童子|愿增猿/.test(card)) return 75;
+      if (/老大的指令|反击捕捉器/.test(card)) return 45;
+      return 55;
+    }
+    if (a.kind === 'stadium') return 89;
+    if (a.kind === 'power') {
+      if (/亢奋脑力|Adrena-Brain/i.test(cmd[1])) return 84;
+      if (/强力吹风机|Hyper Blower/i.test(cmd[1])) return -10;
+      return 70;
+    }
+    if (a.kind === 'attack') {
+      const active = slots[0];
+      const byName = new Map((active?.attacks || []).map((x) => [x.name, x.damage || 0]));
+      return 65 + (byName.get(cmd[1]) || 0) / 100;
+    }
+    if (a.kind === 'retreat') {
+      const activeKey = slots[0]?.key || '';
+      const benchKey = slots[cmd[1]]?.key || '';
+      const benchEnergy = (slots[cmd[1]]?.stack || []).filter((c) => /能量/.test(c)).length;
+      if (/长毛巨魔/.test(benchKey) && benchEnergy >= 2 && !/长毛巨魔/.test(activeKey)) return 72;
+      return 10;
+    }
+    return 0; // pass
+  };
+
+  let best = acts[0], bestScore = -1e9;
+  for (const a of acts) {
+    const sc = scoreAction(a);
+    if (sc > bestScore) { bestScore = sc; best = a; }
+  }
+  return best.cmd;
+}
+
 export function randomPolicy(obs, rng) {
   return obs.actions[Math.floor(rng() * obs.actions.length)].cmd;
 }

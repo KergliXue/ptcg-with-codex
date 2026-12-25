@@ -153,6 +153,27 @@ class RolloutPool:
         worker.games_done += len(response["games"])
         return response["games"]
 
+    async def rollout_dual(
+        self,
+        worker_index: int,
+        policy_key_a: str,
+        actor_a: dict[str, Any],
+        policy_key_b: str,
+        actor_b: dict[str, Any],
+        payload: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        worker = self.workers[worker_index]
+        await self._ensure_policy(worker, policy_key_a, actor_a)
+        await self._ensure_policy(worker, policy_key_b, actor_b)
+        req = dict(payload)
+        req["op"] = "rollout_dual"
+        req["policyKeyA"] = policy_key_a
+        req["policyKeyB"] = policy_key_b
+        response = await self._request(worker, req)
+        worker.tasks_done += 1
+        worker.games_done += len(response["games"])
+        return response["games"]
+
     async def close(self) -> None:
         for worker in self.workers:
             try:

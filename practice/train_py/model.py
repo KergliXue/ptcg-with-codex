@@ -17,10 +17,10 @@ from typing import Any
 import numpy as np
 import torch
 
-STATE_DIM = 870
-ACTION_DIM = 200
-STATE_VERSION = "view-v1"
-ACTION_VERSION = "action-v1"
+STATE_DIM = 1222
+ACTION_DIM = 324
+STATE_VERSION = "view-v2"
+ACTION_VERSION = "action-v2"
 MODEL_FORMAT = "ptcg-policy-v1"
 ARCHITECTURE = "mlp2-tanh-64-64"
 PARAM_NAMES = ("W1", "b1", "W2", "b2", "wv", "bv", "Wa", "ba")

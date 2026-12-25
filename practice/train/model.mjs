@@ -248,6 +248,60 @@ export class PolicyModel {
     };
   }
 
+  // Supervised behavior-cloning gradient (cross-entropy on a human/expert action).
+  accumulateBC({ x, features, chosen, scale = 1 }) {
+    const { h1, h2, logits } = this.forward(x, features);
+    const probs = softmax(logits, 1);
+    const pChosen = Math.max(1e-300, probs[chosen]);
+    const loss = -Math.log(pChosen);
+    const entropy = entropyOf(probs);
+    const { W1, W2, Wa } = this.params;
+    const g = this.grads;
+    const H = this.hidden, H2 = this.hidden2, A = this.actions;
+    const dh2 = new Float64Array(H2);
+
+    for (let a = 0; a < features.length; a++) {
+      const ga = (probs[a] - (a === chosen ? 1 : 0)) * scale;
+      if (ga === 0) continue;
+      const f = features[a];
+      for (let j = 0; j < f.indices.length; j++) {
+        const idx = f.indices[j], val = f.values[j];
+        for (let k = 0; k < H2; k++) {
+          const w = Wa[k * A + idx];
+          g.Wa[k * A + idx] += ga * h2[k] * val;
+          dh2[k] += ga * w * val;
+        }
+        g.ba[idx] += ga * val;
+      }
+    }
+
+    const dz2 = new Float64Array(H2);
+    for (let k = 0; k < H2; k++) dz2[k] = dh2[k] * (1 - h2[k] * h2[k]);
+    const dh1 = new Float64Array(H);
+    for (let k = 0; k < H2; k++) {
+      const dz = dz2[k];
+      if (dz === 0) continue;
+      g.b2[k] += dz;
+      const base = k * H;
+      for (let i = 0; i < H; i++) {
+        g.W2[base + i] += dz * h1[i];
+        dh1[i] += W2[base + i] * dz;
+      }
+    }
+    for (let i = 0; i < H; i++) {
+      const dz = dh1[i] * (1 - h1[i] * h1[i]);
+      if (dz === 0) continue;
+      g.b1[i] += dz;
+      const base = i * this.dim;
+      for (let d = 0; d < this.dim; d++) {
+        if (x[d] !== 0) g.W1[base + d] += dz * x[d];
+      }
+    }
+    let best = 0;
+    for (let a = 1; a < probs.length; a++) if (probs[a] > probs[best]) best = a;
+    return { loss, entropy, correct: best === chosen ? 1 : 0 };
+  }
+
   applyGradients({ lr = 3e-4, clipNorm = 1, weightDecay = 0 } = {}) {
     let norm = 0;
     for (const k of Object.keys(this.grads)) {

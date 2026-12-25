@@ -22,23 +22,25 @@ const Q_TYPES = [
   'Show cards', 'Show mulligan', 'Confirm cards', 'WaitPrompt',
 ];
 const Q_INDEX = new Map(Q_TYPES.map((t, i) => [t, i]));
-const CARD_BLOCKS = 6;
+const CARD_BLOCKS = 8;
 const Q_SLOTS = 24;
 const NUM = 44;
-const SLOT_FEATURES = 6;
+const SLOT_FEATURES = 16;
 const SLOT_BLOCKS = 2 * 6 * SLOT_FEATURES;
 const LOG_BINS = 16;
 const DECK_SLOTS = 18;
-export const STATE_VERSION = 'view-v1';
+export const STATE_VERSION = 'view-v2';
 export const STATE_DIM = CARD_BLOCKS * CARD_DIM + Q_SLOTS + NUM + SLOT_BLOCKS + LOG_BINS + DECK_SLOTS;
 
 const ACTION_KIND_COUNT = 24;
 const PROMPT_SLOTS = 24;
 const TARGET_SLOTS = 12;
+const TARGET_STATE_NUM = 8;
 const ACTION_NUM = 8;
 const ACTION_HASH = 16;
-export const ACTION_VERSION = 'action-v1';
-export const ACTION_DIM = ACTION_KIND_COUNT + PROMPT_SLOTS + CARD_DIM + TARGET_SLOTS + ACTION_NUM + ACTION_HASH;
+export const ACTION_VERSION = 'action-v2';
+export const ACTION_DIM =
+  ACTION_KIND_COUNT + PROMPT_SLOTS + CARD_DIM + CARD_DIM + TARGET_SLOTS + TARGET_STATE_NUM + ACTION_NUM + ACTION_HASH;
 
 const ACTION_KINDS = [
   'pass', 'play', 'attack', 'power', 'retreat', 'stadium', 'trainer',
@@ -55,6 +57,57 @@ function titleOf(slot) {
 }
 function slotsOf(player) {
   return Array.isArray(player?.slots) ? player.slots : [];
+}
+function slotEnergyInfo(slot) {
+  const card = library[slot?.key];
+  const isStage2 = card?.stage === '2阶进化';
+  const isBasic = !!card?.basic;
+  let total = 0, fire = 0, psychic = 0, dark = 0;
+  for (const c of slot?.stack || []) {
+    const info = library[c];
+    if (!info?.energy) continue;
+    if (c === '新冲天能量') {
+      const n = isStage2 ? 2 : 1;
+      total += n;
+      if (isStage2) { fire += n; psychic += n; dark += n; }
+    } else if (c === '逆转能量') {
+      const n = !isBasic ? 3 : 1;
+      total += n;
+      if (!isBasic) { fire += n; psychic += n; dark += n; }
+    } else if (c === '夜光能量') {
+      total += 1; fire += 1; psychic += 1; dark += 1;
+    } else {
+      total += 1;
+      const t = info.energy[0];
+      if (t === 'FIRE') fire += 1;
+      else if (t === 'PSYCHIC') psychic += 1;
+      else if (t === 'DARK') dark += 1;
+    }
+  }
+  return { total, fire, psychic, dark };
+}
+function slotStats(slot) {
+  if (!slot) return [0, 0, 0, 0, 0, 0, 0, 0];
+  const card = library[slot.key];
+  const { total } = slotEnergyInfo(slot);
+  const hasTool = (slot.stack || []).some(c => library[c]?.kind === '道具') ? 1 : 0;
+  const maxDmg = Math.max(0, ...(card?.attacks || []).map(a => a.damage || 0));
+  return [
+    1,
+    Math.min(1, (slot.hp || 0) / 300),
+    Math.min(1, (slot.damage || 0) / 300),
+    Math.min(1, total / 5),
+    card?.basic ? 1 : 0,
+    card?.stage === '1阶进化' ? 1 : 0,
+    card?.stage === '2阶进化' ? 1 : 0,
+    Math.min(1, (maxDmg / 300) + hasTool * 0.1),
+  ];
+}
+function slotByTargetKey(view, key) {
+  const m = PLAYER_TARGET.exec(String(key));
+  if (!m) return null;
+  const side = m[1] === 'm' ? view.me : view.other;
+  return slotsOf(side)[Number(m[2])] || null;
 }
 
 export function observationFeatures(view) {
@@ -89,8 +142,13 @@ export function observationFeatures(view) {
     const c = me?.hand?.[i];
     if (c) addCard(5, c);
   }
-  // Normalize card counts to [0, 1] visually; features are counts / 4 capped.
-  for (let i = 0; i < CARD_BLOCKS * CARD_DIM; i++) x[i] = Math.min(1, x[i] / 4);
+  // Normalize card count blocks [0..5] to [0, 1] (counts / 4 capped).
+  for (let i = 0; i < 6 * CARD_DIM; i++) x[i] = Math.min(1, x[i] / 4);
+  // Blocks 6 and 7: explicit one-hot identity of own active and opponent active.
+  const myActiveKey = titleOf(slotsOf(me)[0]);
+  const oppActiveKey = titleOf(slotsOf(other)[0]);
+  if (myActiveKey) addCard(6, myActiveKey, 1);
+  if (oppActiveKey) addCard(7, oppActiveKey, 1);
   o = CARD_BLOCKS * CARD_DIM;
 
   // Question type one-hot.
@@ -152,17 +210,34 @@ export function observationFeatures(view) {
   if (num.length !== NUM) throw Error(`observation numeric feature count ${num.length} != ${NUM}`);
   for (const v of num) add(v);
 
-  // Per-slot features: exists, damage, hp, stack size, energy count, conditions.
+  // Per-slot features (16): exists, damage, hp, stack size, energy count,
+  // conditions, stage/role flags, tool, power, attack capability & key energy types.
   const slotOps = (slots) => {
     for (let i = 0; i < 6; i++) {
       const s = slots[i];
       if (!s) { for (let k = 0; k < SLOT_FEATURES; k++) add(0); continue; }
+      const card = library[s.key];
+      const e = slotEnergyInfo(s);
+      const attacks = card?.attacks || [];
+      const maxDmg = Math.max(0, ...attacks.map(a => a.damage || 0));
+      const canAfford = attacks.some(a => e.total >= (a.cost?.length || 0)) ? 1 : 0;
+      const hasTool = (s.stack || []).some(c => library[c]?.kind === '道具') ? 1 : 0;
       add(1);
       add(Math.min(1, (s.damage || 0) / 300));
       add(Math.min(1, (s.hp || 0) / 300));
       add(Math.min(1, (s.stack?.length || 0) / 8));
-      add(Math.min(1, (s.stack || []).filter(c => library[c]?.energy).length / 5));
+      add(Math.min(1, e.total / 5));
       add(Math.min(1, (s.conditions?.length || 0) / 3));
+      add(card?.basic ? 1 : 0);
+      add(card?.stage === '1阶进化' ? 1 : 0);
+      add(card?.stage === '2阶进化' ? 1 : 0);
+      add(/ex$/i.test(s.key || '') ? 1 : 0);
+      add(hasTool);
+      add((s.powers?.length || 0) > 0 ? 1 : 0);
+      add(canAfford);
+      add(Math.min(1, maxDmg / 300));
+      add(Math.min(1, e.fire / 3));
+      add(Math.min(1, (e.psychic + e.dark) / 4));
     }
   };
   slotOps(meSlots);
@@ -255,30 +330,56 @@ export function actionFeatures(view, cmd) {
   const kind = actionKind(cmd, view);
   add(KIND_INDEX.get(kind) ?? 0);
   const kindBase = 0, promptBase = ACTION_KIND_COUNT, cardBase = promptBase + PROMPT_SLOTS;
-  const targetBase = cardBase + CARD_DIM, numBase = targetBase + TARGET_SLOTS, hashBase = numBase + ACTION_NUM;
+  const targetCardBase = cardBase + CARD_DIM;
+  const targetBase = targetCardBase + CARD_DIM;
+  const targetStateBase = targetBase + TARGET_SLOTS;
+  const numBase = targetStateBase + TARGET_STATE_NUM;
+  const hashBase = numBase + ACTION_NUM;
 
   const q = view.question || null;
   const qi = Q_INDEX.get(q?.type) ?? 0;
   if (qi) add(promptBase + qi - 1);
 
   const addCard = (name) => { const i = CARD_INDEX.get(name); if (i !== undefined) add(cardBase + i); };
+  const addTargetCard = (name) => { const i = CARD_INDEX.get(name); if (i !== undefined) add(targetCardBase + i); };
   const addCardFromLabel = (label) => { const t = cardFromLabel(label); if (t) addCard(t); };
   const addTarget = (key) => { const i = targetIndex(key); if (i >= 0) add(targetBase + i); };
+  let targetSlotForStats = null;
+  const markTargetSlot = (slot) => {
+    if (!slot) return;
+    if (slot.key) addTargetCard(slot.key);
+    if (!targetSlotForStats) targetSlotForStats = slot;
+  };
 
   const me = view.me;
+  const other = view.other;
   const op = cmd[0];
   let numeric = [];
   if (op === 'play') {
+    const slotIdx = cmd[2] ?? 0;
     addCard(me.hand?.[cmd[1]]);
-    addTarget('m' + (cmd[2] ?? 0));
-    numeric = [cmd[1] / 20, (cmd[2] ?? 0) / 5];
-  } else if (op === 'attack' || op === 'power') {
-    const slot = op === 'power' ? cmd[2] ?? 0 : 0;
-    addCard(titleOf(slotsOf(me)[slot]));
-    numeric = [slot / 5, 1];
+    addTarget('m' + slotIdx);
+    markTargetSlot(slotsOf(me)[slotIdx]);
+    numeric = [cmd[1] / 20, slotIdx / 5];
+  } else if (op === 'attack') {
+    const active = slotsOf(me)[0];
+    const oppActive = slotsOf(other)[0];
+    addCard(titleOf(active));
+    addTarget('o0');
+    markTargetSlot(oppActive);
+    const atk = (library[active?.key]?.attacks || []).find(a => a.name === cmd[1]);
+    numeric = [0, 1, (atk?.damage || 0) / 300, (atk?.cost?.length || 0) / 4];
+  } else if (op === 'power') {
+    const slotIdx = cmd[2] ?? 0;
+    const slotObj = slotsOf(me)[slotIdx];
+    addCard(titleOf(slotObj));
+    addTarget('m' + slotIdx);
+    markTargetSlot(slotObj);
+    numeric = [slotIdx / 5, 1];
   } else if (op === 'retreat') {
     addCard(titleOf(slotsOf(me)[0]));
     addTarget('m' + cmd[1]);
+    markTargetSlot(slotsOf(me)[cmd[1]]);
     numeric = [cmd[1] / 5];
   } else if (op === 'pass' || op === 'stadium') {
     numeric = [0];
@@ -295,12 +396,18 @@ export function actionFeatures(view, cmd) {
       } else if (typeof value === 'string') {
         addTarget(value);
         if (map.has(value)) addCard(map.get(value));
+        markTargetSlot(slotByTargetKey(view, value));
       } else if (Array.isArray(value)) {
         for (const v of value) addRaw(v, depth + 1);
       } else if (value && typeof value === 'object') {
         const c = choiceByValue(q, value);
         if (c?.key) addCard(c.key);
-        for (const k of ['target', 'from', 'to']) if (typeof value[k] === 'string') addTarget(value[k]);
+        for (const k of ['target', 'from', 'to']) {
+          if (typeof value[k] === 'string') {
+            addTarget(value[k]);
+            markTargetSlot(slotByTargetKey(view, value[k]));
+          }
+        }
         for (const k of ['from', 'to']) {
           const v = value[k];
           if (typeof v === 'string' && map.has(v)) addCard(map.get(v));
@@ -312,6 +419,8 @@ export function actionFeatures(view, cmd) {
     addRaw(raw);
     if (q && Array.isArray(q.targets)) for (const c of q.targets) if (typeof c.value === 'string' && Array.isArray(raw) && raw.includes(c.value)) addCardFromLabel(c.label);
   }
+  const tStats = slotStats(targetSlotForStats);
+  for (let i = 0; i < TARGET_STATE_NUM; i++) if (tStats[i]) add(targetStateBase + i, tStats[i]);
   for (let i = 0; i < ACTION_NUM; i++) add(numBase + i, numeric[i] ?? 0);
   // Visible, state-free action key hash. This only distinguishes action
   // positions/labels; it never hashes hidden card identities.

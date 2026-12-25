@@ -333,9 +333,7 @@ function canAttack(match, player, attackName) {
   const active = player.active;
   const card = active.getPokemonCard();
   if (!card) return false;
-  let attack = card.attacks.find(a => a.name === attackName);
-  // Tool attacks are not exposed by the current action command in a usable
-  // way (view merges them, but Match resolves only the Pokemon's attacks).
+  const attack = [...card.attacks, ...(active.tools || []).flatMap(t => t.attacks || [])].find(a => a.name === attackName);
   if (!attack) return false;
   if (state.turn === 1 && attack.canUseOnFirstTurn !== true && state.rules.attackFirstTurn === false) return false;
   const conditions = active.specialConditions;
@@ -363,7 +361,7 @@ function canAttack(match, player, attackName) {
     const probeState = cloneProbeGraph(state);
     const probePlayer = probeState.players.find(p => p.id === player.id);
     const probeCard = probePlayer?.active.getPokemonCard();
-    const probeAttack = probeCard?.attacks.find(a => a.name === attackName);
+    const probeAttack = [...(probeCard?.attacks || []), ...(probePlayer?.active.tools || []).flatMap(t => t.attacks || [])].find(a => a.name === attackName);
     if (!probeAttack || !probePlayer) return false;
     probeStore = new Store({ onStateChange() {} }, false);
     probeStore.state = probeState;
@@ -477,7 +475,15 @@ function turnCandidates(view, match, seat) {
         if (internalSlot && internalSlot.cannotEvolveNextTurn) return -1;
         return slot;
       }).filter(slot => slot >= 0) : [];
-    } else if (card.kind === '能量' || card.kind === '道具') {
+    } else if (card.kind === '道具') {
+      const player = match.s.players.find(p => p.id === seat);
+      targets = me.slots.map((s, slot) => {
+        if (!s) return -1;
+        const internalSlot = player && (slot === 0 ? player.active : player.bench[slot - 1]);
+        if (internalSlot && internalSlot.tools.length > 0) return -1;
+        return slot;
+      }).filter(slot => slot >= 0);
+    } else if (card.kind === '能量') {
       targets = me.slots.map((s, slot) => s ? slot : -1).filter(slot => slot >= 0);
     } else {
       targets = [0];
@@ -504,7 +510,12 @@ function turnCandidates(view, match, seat) {
     for (let i = 1; i < me.slots.length; i++)
       if (me.slots[i]) out.push(['retreat', i]);
   }
+  const hasStadium = (me.stadium?.length || 0) > 0 || (view.other?.stadium?.length || 0) > 0;
+  if (hasStadium) {
+    const player = match.s.players.find(p => p.id === seat);
+    if (player && !player.stadiumUsedTurn) out.push(['stadium']);
+  }
   return dedupe(out);
 }
 
-export { CARD, canUsePower };
+export { CARD, canUsePower, promptCandidates };

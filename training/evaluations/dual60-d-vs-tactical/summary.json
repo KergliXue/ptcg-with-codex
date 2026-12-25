@@ -1,0 +1,419 @@
+{
+  "format": "ptcg-eval-matchup-v1",
+  "evalId": "dual60-d-vs-tactical",
+  "createdAt": "2026-12-25T09:31:28.485Z",
+  "root": "/Users/kerglixue/Documents/Code/ptcg-with-codex/training",
+  "a": {
+    "spec": "dual-dragapult-v2:60",
+    "deck": 1,
+    "deckName": "多龙巴鲁托 ex · 黑夜魔灵",
+    "role": "learner",
+    "kind": "trained",
+    "runId": "dual-dragapult-v2",
+    "checkpoint": "iter-060",
+    "iteration": 60,
+    "label": "双边对抗 v2 · 多龙方 (01) · iter-060"
+  },
+  "b": {
+    "spec": "tactical",
+    "deck": 9,
+    "deckName": "马长 · 谢米铁包袱",
+    "role": "opponent",
+    "kind": "baseline",
+    "name": "tactical",
+    "label": "进阶战术脚本（马长展开/贴能/移伤）",
+    "runId": "baseline-tactical"
+  },
+  "config": {
+    "gamesPerOrientation": 10,
+    "totalGames": 20,
+    "sample": false,
+    "seatSwapped": true,
+    "deckSwappedWithPolicy": true,
+    "maxSteps": 400,
+    "seedPrefix": "eval:dual60-d-vs-tactical",
+    "labelOrientation": "a/learner is always the Dragapult-side policy; seats 1 and 2 are both evaluated",
+    "learnerDeck": 1,
+    "opponentDeck": 9
+  },
+  "games": 20,
+  "seeds": 10,
+  "learnerWins": 8,
+  "opponentWins": 12,
+  "draws": 0,
+  "truncated": 0,
+  "aWins": 8,
+  "bWins": 12,
+  "learnerWinRate": 0.4,
+  "opponentWinRate": 0.6,
+  "learnerWinRateDecided": 0.4,
+  "opponentWinRateDecided": 0.6,
+  "aWinRate": 0.4,
+  "bWinRate": 0.6,
+  "learnerCI95": [
+    0.21880653237281705,
+    0.6134184992377469
+  ],
+  "opponentCI95": [
+    0.3865815007622531,
+    0.781193467627183
+  ],
+  "aCI95": [
+    0.21880653237281705,
+    0.6134184992377469
+  ],
+  "bCI95": [
+    0.3865815007622531,
+    0.781193467627183
+  ],
+  "seconds": 21.97,
+  "hardware": {
+    "cpus": 10,
+    "cpuModel": "Apple M1 Max",
+    "platform": "darwin 27.3.0",
+    "totalMemGiB": 32,
+    "bun": "1.3.14"
+  },
+  "results": [
+    {
+      "gameId": "dual60-d-vs-tactical__000__l1",
+      "seed": "eval:dual60-d-vs-tactical:0",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "opponent",
+      "steps": 108,
+      "turns": 13,
+      "truncated": false,
+      "durationMs": 2577
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__000__l2",
+      "seed": "eval:dual60-d-vs-tactical:0",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 81,
+      "turns": 11,
+      "truncated": false,
+      "durationMs": 296
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__001__l1",
+      "seed": "eval:dual60-d-vs-tactical:1",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "learner",
+      "steps": 103,
+      "turns": 14,
+      "truncated": false,
+      "durationMs": 1200
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__001__l2",
+      "seed": "eval:dual60-d-vs-tactical:1",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 87,
+      "turns": 11,
+      "truncated": false,
+      "durationMs": 291
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__002__l1",
+      "seed": "eval:dual60-d-vs-tactical:2",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "opponent",
+      "steps": 186,
+      "turns": 29,
+      "truncated": false,
+      "durationMs": 1103
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__002__l2",
+      "seed": "eval:dual60-d-vs-tactical:2",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "learner",
+      "steps": 108,
+      "turns": 14,
+      "truncated": false,
+      "durationMs": 1241
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__003__l1",
+      "seed": "eval:dual60-d-vs-tactical:3",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "opponent",
+      "steps": 136,
+      "turns": 25,
+      "truncated": false,
+      "durationMs": 1825
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__003__l2",
+      "seed": "eval:dual60-d-vs-tactical:3",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 128,
+      "turns": 15,
+      "truncated": false,
+      "durationMs": 552
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__004__l1",
+      "seed": "eval:dual60-d-vs-tactical:4",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "learner",
+      "steps": 135,
+      "turns": 28,
+      "truncated": false,
+      "durationMs": 808
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__004__l2",
+      "seed": "eval:dual60-d-vs-tactical:4",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "learner",
+      "steps": 130,
+      "turns": 16,
+      "truncated": false,
+      "durationMs": 513
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__005__l1",
+      "seed": "eval:dual60-d-vs-tactical:5",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "opponent",
+      "steps": 105,
+      "turns": 17,
+      "truncated": false,
+      "durationMs": 388
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__005__l2",
+      "seed": "eval:dual60-d-vs-tactical:5",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 132,
+      "turns": 21,
+      "truncated": false,
+      "durationMs": 536
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__006__l1",
+      "seed": "eval:dual60-d-vs-tactical:6",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "learner",
+      "steps": 91,
+      "turns": 12,
+      "truncated": false,
+      "durationMs": 316
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__006__l2",
+      "seed": "eval:dual60-d-vs-tactical:6",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 148,
+      "turns": 25,
+      "truncated": false,
+      "durationMs": 583
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__007__l1",
+      "seed": "eval:dual60-d-vs-tactical:7",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "learner",
+      "steps": 127,
+      "turns": 24,
+      "truncated": false,
+      "durationMs": 3431
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__007__l2",
+      "seed": "eval:dual60-d-vs-tactical:7",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 139,
+      "turns": 19,
+      "truncated": false,
+      "durationMs": 731
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__008__l1",
+      "seed": "eval:dual60-d-vs-tactical:8",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "opponent",
+      "steps": 48,
+      "turns": 7,
+      "truncated": false,
+      "durationMs": 149
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__008__l2",
+      "seed": "eval:dual60-d-vs-tactical:8",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 2,
+      "winnerName": "Codex",
+      "outcome": "learner",
+      "steps": 108,
+      "turns": 22,
+      "truncated": false,
+      "durationMs": 4592
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__009__l1",
+      "seed": "eval:dual60-d-vs-tactical:9",
+      "learnerSeat": 1,
+      "opponentSeat": 2,
+      "deckIds": [
+        1,
+        9
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "learner",
+      "steps": 142,
+      "turns": 20,
+      "truncated": false,
+      "durationMs": 632
+    },
+    {
+      "gameId": "dual60-d-vs-tactical__009__l2",
+      "seed": "eval:dual60-d-vs-tactical:9",
+      "learnerSeat": 2,
+      "opponentSeat": 1,
+      "deckIds": [
+        9,
+        1
+      ],
+      "winnerSeat": 1,
+      "winnerName": "玩家",
+      "outcome": "opponent",
+      "steps": 36,
+      "turns": 7,
+      "truncated": false,
+      "durationMs": 139
+    }
+  ]
+}

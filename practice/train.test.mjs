@@ -5,6 +5,7 @@ import path from 'node:path';
 import { seededRandom } from './rng.mjs';
 import { Match } from './match.mjs';
 import { TrainingEnv } from './train/env.mjs';
+import { STATE_DIM } from './train/features.mjs';
 import { PolicyModel } from './train/model.mjs';
 import { playGame } from './train/play.mjs';
 import { trainRun, runPaths } from './train/trainer.mjs';
@@ -47,7 +48,7 @@ test('F-06: observation is a player view with opaque legal actions and info hist
   const env = new TrainingEnv({ seed: 'observe-test', deckIds: [1, 1], history: true, maxSteps: 40 });
   const obs = env.observe();
   expect(obs.actions.length).toBeGreaterThan(0);
-  expect(obs.x.length).toBe(870);
+  expect(obs.x.length).toBe(STATE_DIM);
   expect(obs.view.other.hand).toBeTypeOf('number');
   expect(obs.view).not.toHaveProperty('s');
   expect(obs.view).not.toHaveProperty('store');

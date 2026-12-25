@@ -31,7 +31,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from .model import TorchPolicy, atomic_write_json, read_json, utc_now
+from .model import STATE_DIM, TorchPolicy, atomic_write_json, read_json, utc_now
 from .rollout import RolloutPool
 from .rng import seeded_random
 from .runs import append_jsonl, pad, RunJob
@@ -145,8 +145,8 @@ def decode_game_samples(game: dict[str, Any]) -> list[dict[str, Any]]:
         # Observation features are produced by JS as Float32Array, then used
         # as exact numbers in its double-precision policy. Preserve that.
         x = np.frombuffer(base64.b64decode(raw["x"]), dtype="<f4").astype(np.float64, copy=True)
-        if x.shape != (870,):
-            raise ValueError(f"worker returned x shape {x.shape}, expected (870,)")
+        if x.shape != (STATE_DIM,):
+            raise ValueError(f"worker returned x shape {x.shape}, expected ({STATE_DIM},)")
         feats = []
         for f in raw["features"]:
             feats.append({"indices": np.asarray(f["i"], dtype=np.int64), "values": np.asarray(f["v"], dtype=np.float64)})

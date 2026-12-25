@@ -16,7 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { PolicyModel } from './model.mjs';
-import { playGame, scriptedPolicy, wilson } from './play.mjs';
+import { playGame, scriptedPolicy, tacticalPolicy, wilson } from './play.mjs';
 import { runPaths, checkpointPath } from './trainer.mjs';
 import { readJSON } from './io.mjs';
 
@@ -24,9 +24,10 @@ class RandomModel {
   choose(x, features, rng) { return { index: Math.floor(rng() * features.length) }; }
 }
 class ScriptedModel {
+  constructor(fn = scriptedPolicy) { this.fn = fn; }
   choose(x, features, rng, opts) {
-    // Scripted uses only the public player view/legal actions it is handed.
-    const cmd = scriptedPolicy(opts.obs, opts.actions);
+    // Scripted/tactical uses only the public player view/legal actions it is handed.
+    const cmd = this.fn(opts.obs, opts.actions);
     let index = opts.actions.findIndex((a) => JSON.stringify(a.cmd) === JSON.stringify(cmd));
     if (index < 0) index = 0;
     return { index };
@@ -48,7 +49,10 @@ function resolvePolicy(spec, root, role) {
     return { adapter: new RandomModel(), info: { kind: 'baseline', name: 'random', label: '随机合法动作基线', runId: 'baseline-random' } };
   }
   if (spec === 'scripted') {
-    return { adapter: new ScriptedModel(), info: { kind: 'baseline', name: 'scripted', label: '规则脚本基线（优先攻击）', runId: 'baseline-scripted' } };
+    return { adapter: new ScriptedModel(scriptedPolicy), info: { kind: 'baseline', name: 'scripted', label: '规则脚本基线（优先攻击）', runId: 'baseline-scripted' } };
+  }
+  if (spec === 'tactical') {
+    return { adapter: new ScriptedModel(tacticalPolicy), info: { kind: 'baseline', name: 'tactical', label: '进阶战术脚本（马长展开/贴能/移伤）', runId: 'baseline-tactical' } };
   }
   const [runId, iterRaw] = spec.split(':');
   if (!runId || !/^[A-Za-z0-9_-]+$/.test(runId)) throw Error(`非法 ${role} 模型: ${spec}`);
@@ -164,7 +168,7 @@ function main() {
     seconds: Math.round((performance.now() - started) / 10) / 100,
     hardware: {
       cpus: os.cpus().length, cpuModel: os.cpus()[0]?.model || 'unknown',
-      platform: `${os.platform()} ${os.release()}`, totalMemGiB: Math.round(os.totalMem() / 2 ** 30 * 10) / 10,
+      platform: `${os.platform()} ${os.release()}`, totalMemGiB: Math.round(os.totalmem() / 2 ** 30 * 10) / 10,
       bun: typeof Bun !== 'undefined' ? Bun.version : 'unknown',
     },
     results,

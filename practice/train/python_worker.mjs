@@ -12,7 +12,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { TrainingEnv, ENV_VERSION } from './env.mjs';
 import { PolicyModel } from './model.mjs';
-import { scriptedPolicy } from './play.mjs';
+import { scriptedPolicy, tacticalPolicy } from './play.mjs';
 import { seededRandom } from '../rng.mjs';
 
 // Never let accidental logging corrupt the line-delimited protocol.
@@ -111,8 +111,9 @@ function rolloutGame(policy, req, game) {
         pick = policy.choose(obs.x, features, rng, { sample: true });
       } else {
         // Same adapter semantics as eval.mjs's ScriptedModel: recompute the
-        // scripted choice against the still-available action list on rejection.
-        const cmd = scriptedPolicy(obs, actions);
+        // scripted/tactical choice against the still-available action list on rejection.
+        const oppFn = req.opponent === 'tactical' ? tacticalPolicy : scriptedPolicy;
+        const cmd = oppFn(obs, actions);
         const key = JSON.stringify(cmd);
         let index = actions.findIndex((a) => JSON.stringify(a.cmd) === key);
         if (index < 0) index = 0;
@@ -201,6 +202,113 @@ function rolloutGame(policy, req, game) {
   };
 }
 
+function rolloutDualGame(policyA, policyB, req, game) {
+  const cfg = req.cfg;
+  const gamma = cfg.gamma;
+  const iteration = game.iteration ?? req.iteration;
+  const weightsIteration = iteration - 1;
+  const weightLabel = `iter-${pad(weightsIteration)}`;
+  const seatASeat = game.seatA; // 1 or 2 (which seat policyA sits in)
+  const infoA = { runId: req.runIdA, label: weightLabel, iteration: weightsIteration };
+  const infoB = { runId: req.runIdB, label: weightLabel, iteration: weightsIteration };
+  const seatModels = seatASeat === 1 ? [infoA, infoB] : [infoB, infoA];
+
+  const env = new TrainingEnv({
+    seed: game.gameSeed,
+    deckIds: game.deckIds,
+    maxSteps: cfg.maxSteps,
+    meta: {
+      runId: `${req.runIdA}_vs_${req.runIdB}`,
+      iteration,
+      gameIndex: game.gameIndex,
+      gameId: game.gameId,
+      model: weightLabel,
+      seatModels,
+      selfPlay: false,
+      dual: true,
+      decks: game.decks,
+      seatA: seatASeat,
+    },
+    history: true,
+    rewardConfig: cfg.rewardConfig,
+  });
+  const rng = seededRandom(`sample:${game.gameSeed}`);
+  const decisionsA = [];
+  const decisionsB = [];
+  const rewards = [];
+  let terminal = false;
+  let envSteps = 0;
+  let rejectedCount = 0;
+
+  while (true) {
+    const obs = env.observe();
+    if (obs.done) { terminal = true; break; }
+    const actions = obs.actions.slice();
+    const features = obs.features.slice();
+    const isA = obs.seat === seatASeat;
+    const pol = isA ? policyA : policyB;
+    let pick, result;
+    while (true) {
+      pick = pol.choose(obs.x, features, rng, { sample: true });
+      result = env.step(actions[pick.index].cmd);
+      if (!result.rejected) break;
+      actions.splice(pick.index, 1);
+      features.splice(pick.index, 1);
+      rejectedCount++;
+      if (!actions.length) throw Error(`所有候选动作均被引擎拒绝: ${obs.view.question?.type || 'turn'} ${result.error}`);
+    }
+    const sample = {
+      step: envSteps,
+      x: encodeX(obs.x),
+      features: compactActionFeatures(features),
+      chosen: pick.index,
+      oldLogp: pick.logp,
+      oldValue: pick.value,
+      seat: obs.seat,
+    };
+    if (isA) decisionsA.push(sample);
+    else decisionsB.push(sample);
+    rewards.push(result.rewards);
+    envSteps++;
+    if (result.done) { terminal = true; break; }
+  }
+  if (!terminal) throw Error(`环境未终止 game=${game.gameId}`);
+
+  const targets = new Array(rewards.length);
+  let G1 = 0, G2 = 0;
+  for (let t = rewards.length - 1; t >= 0; t--) {
+    G1 = rewards[t][0] + gamma * G1;
+    G2 = rewards[t][1] + gamma * G2;
+    targets[t] = { 1: G1, 2: G2 };
+  }
+  for (const d of decisionsA) { d.target = targets[d.step][d.seat]; delete d.step; }
+  for (const d of decisionsB) { d.target = targets[d.step][d.seat]; delete d.step; }
+
+  const rec = env.record();
+  rec.gameId = game.gameId;
+  rec.iteration = iteration;
+  rec.seatModels = seatModels;
+  if (game.recordFile) writeJSONAtomic(game.recordFile, rec);
+
+  return {
+    gameId: game.gameId,
+    gameIndex: game.gameIndex,
+    seatA: seatASeat,
+    deckIds: game.deckIds,
+    record: {
+      gameId: game.gameId, iteration, gameIndex: game.gameIndex,
+      steps: rec.steps, turns: rec.turns, winnerSeat: rec.winnerSeat,
+      winnerName: rec.winnerName, truncated: rec.truncated, reason: rec.reason,
+      durationMs: rec.durationMs, createdAt: rec.createdAt,
+      rejectedActions: rec.rejectedActions?.length || 0,
+    },
+    envSteps,
+    rejectedCount,
+    samplesA: decisionsA,
+    samplesB: decisionsB,
+  };
+}
+
 async function handle(req) {
   switch (req.op) {
     case 'ping':
@@ -219,6 +327,14 @@ async function handle(req) {
       if (!policy) throw Error(`未加载 policy ${req.policyKey}`);
       const games = [];
       for (const game of req.games) games.push(rolloutGame(policy, req, game));
+      return { id: req.id, ok: true, games };
+    }
+    case 'rollout_dual': {
+      const policyA = policies.get(req.policyKeyA);
+      const policyB = policies.get(req.policyKeyB);
+      if (!policyA || !policyB) throw Error(`未加载双边 policy ${req.policyKeyA} / ${req.policyKeyB}`);
+      const games = [];
+      for (const game of req.games) games.push(rolloutDualGame(policyA, policyB, req, game));
       return { id: req.id, ok: true, games };
     }
     case 'quit':
