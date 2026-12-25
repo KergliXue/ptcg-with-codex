@@ -20,6 +20,8 @@ import argparse
 import asyncio
 import base64
 from pathlib import Path
+import socket
+import subprocess
 import time
 from typing import Any
 
@@ -102,9 +104,29 @@ async def load_or_create(
         pol = TorchPolicy(raw, device=device)
 
     init_file = paths["checkpoints"] / "iter-000.json"
-    atomic_write_json(init_file, pol.to_json({"runId": run_id, "iteration": 0, "initFrom": init_from}))
+    atomic_write_json(init_file, pol.checkpoint({"runId": run_id, "iteration": 0, "initFrom": init_from}))
     cps = [{"iteration": 0, "label": "iter-000", "file": str(init_file.resolve()), "createdAt": utc_now()}]
     return pol, 1, cps, 0, 0, 0.0
+
+
+def maybe_start_viewer(bun: str, repo_root: Path, root: Path, port: int = 12100) -> subprocess.Popen | None:
+    """Start the local training dashboard GUI if port is free."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.settimeout(0.3)
+        if sock.connect_ex(("127.0.0.1", port)) == 0:
+            return None
+    viewer = repo_root / "practice" / "train" / "viewer.mjs"
+    if not viewer.is_file():
+        return None
+    log_dir = root / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    log_fh = open(log_dir / "viewer.log", "ab")
+    return subprocess.Popen(
+        [bun, str(viewer), "--root", str(root), "--port", str(port)],
+        cwd=str(repo_root),
+        stdout=log_fh,
+        stderr=log_fh,
+    )
 
 
 async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | None, device_override: str | None, hours_override: float | None, resume: bool) -> None:
@@ -144,6 +166,8 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
     }
 
     pool = await RolloutPool(workers, root).start()
+    viewer_proc = maybe_start_viewer(pool.bun, pool.repo_root, root, port=12100)
+    print(f"[dual-cuda] 训练仪表盘 GUI: http://127.0.0.1:12100/  (浏览器打开即可实时看曲线和回放)", flush=True)
     try:
         hw = collect_hardware(pool, device)
         pol_a, start_a, cps_a, tg_a, ts_a, tsec_a = await load_or_create(
@@ -167,7 +191,7 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
                     "format": MODEL_FORMAT, "architecture": f"mlp2-tanh-{pol.hidden}-{pol.hidden2}",
                     "stateDim": STATE_DIM, "actionDim": ACTION_DIM,
                     "stateVersion": STATE_VERSION, "actionVersion": ACTION_VERSION,
-                    "paramCount": pol.param_count(), "cardNames": pol.card_names,
+                    "paramCount": pol.param_count, "cardNames": pol.card_names,
                 },
                 "status": "running", "createdAt": utc_now(), "checkpoints": cps,
             }
@@ -188,8 +212,8 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
         budget_str = f"{hours}h" if hours else f"{cfg['iterations']} iters"
         print(
             f"[dual-cuda] workers={workers} device={device} ({hw.get('gpu', 'CPU')}) | "
-            f"A={run_a}({pol_a.hidden}x{pol_a.hidden2}, {pol_a.param_count()}p) vs "
-            f"B={run_b}({pol_b.hidden}x{pol_b.hidden2}, {pol_b.param_count()}p) | "
+            f"A={run_a}({pol_a.hidden}x{pol_a.hidden2}, {pol_a.param_count}p) vs "
+            f"B={run_b}({pol_b.hidden}x{pol_b.hidden2}, {pol_b.param_count}p) | "
             f"budget={budget_str} | "
             f"per-iter: {cfg['dualGamesPerIter']} dual + {cfg['anchorGamesA']} A-anchor + {cfg['anchorGamesB']} B-anchor",
             flush=True,
@@ -307,12 +331,12 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
             cur_ent = cfg["entropyBeta"] + (cfg["entropyBetaEnd"] - cfg["entropyBeta"]) * frac
             upd_start = time.perf_counter()
             diag_a = pol_a.ppo_update(
-                samples_a, epochs=cfg["epochs"], minibatch=cfg["minibatch"], lr=cfg["lr"],
-                clip=cfg["clip"], entropy_beta=cur_ent, value_coef=cfg["valueCoef"], rng=rng_a,
+                samples_a, gamma=cfg["gamma"], epochs=cfg["epochs"], minibatch=cfg["minibatch"], lr=cfg["lr"],
+                clip=cfg["clip"], entropy_beta=cur_ent, value_coef=cfg["valueCoef"], shuffle_rng=rng_a,
             ) if samples_a else {"policyLoss": 0, "valueLoss": 0, "entropy": 0}
             diag_b = pol_b.ppo_update(
-                samples_b, epochs=cfg["epochs"], minibatch=cfg["minibatch"], lr=cfg["lr"],
-                clip=cfg["clip"], entropy_beta=cur_ent, value_coef=cfg["valueCoef"], rng=rng_b,
+                samples_b, gamma=cfg["gamma"], epochs=cfg["epochs"], minibatch=cfg["minibatch"], lr=cfg["lr"],
+                clip=cfg["clip"], entropy_beta=cur_ent, value_coef=cfg["valueCoef"], shuffle_rng=rng_b,
             ) if samples_b else {"policyLoss": 0, "valueLoss": 0, "entropy": 0}
             upd_s = time.perf_counter() - upd_start
             iter_s = time.perf_counter() - iter_start
@@ -327,8 +351,8 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
                 cp_label = f"iter-{pad(iteration)}"
                 fa = paths_a["checkpoints"] / f"{cp_label}.json"
                 fb = paths_b["checkpoints"] / f"{cp_label}.json"
-                atomic_write_json(fa, pol_a.to_json({"runId": run_a, "iteration": iteration, "totalGames": total_games, "totalSteps": total_steps}))
-                atomic_write_json(fb, pol_b.to_json({"runId": run_b, "iteration": iteration, "totalGames": total_games, "totalSteps": total_steps}))
+                atomic_write_json(fa, pol_a.checkpoint({"runId": run_a, "iteration": iteration, "totalGames": total_games, "totalSteps": total_steps}))
+                atomic_write_json(fb, pol_b.checkpoint({"runId": run_b, "iteration": iteration, "totalGames": total_games, "totalSteps": total_steps}))
                 cps_a.append({"iteration": iteration, "label": cp_label, "file": str(fa.resolve()), "createdAt": utc_now()})
                 cps_b.append({"iteration": iteration, "label": cp_label, "file": str(fb.resolve()), "createdAt": utc_now()})
 
@@ -373,8 +397,8 @@ async def run_dual(plan: dict[str, Any], *, root: Path, workers_override: int | 
             cp_label = f"iter-{pad(last_iter)}"
             fa = paths_a["checkpoints"] / f"{cp_label}.json"
             fb = paths_b["checkpoints"] / f"{cp_label}.json"
-            atomic_write_json(fa, pol_a.to_json({"runId": run_a, "iteration": last_iter, "totalGames": total_games, "totalSteps": total_steps}))
-            atomic_write_json(fb, pol_b.to_json({"runId": run_b, "iteration": last_iter, "totalGames": total_games, "totalSteps": total_steps}))
+            atomic_write_json(fa, pol_a.checkpoint({"runId": run_a, "iteration": last_iter, "totalGames": total_games, "totalSteps": total_steps}))
+            atomic_write_json(fb, pol_b.checkpoint({"runId": run_b, "iteration": last_iter, "totalGames": total_games, "totalSteps": total_steps}))
             cps_a.append({"iteration": last_iter, "label": cp_label, "file": str(fa.resolve()), "createdAt": utc_now()})
             cps_b.append({"iteration": last_iter, "label": cp_label, "file": str(fb.resolve()), "createdAt": utc_now()})
             atomic_write_json(paths_a["manifest"], {**base_a, "status": "completed", "checkpoints": cps_a, "totalGames": total_games, "totalSteps": total_steps, "totalSeconds": round(total_seconds, 2), "reachedIteration": last_iter, "updatedAt": utc_now()})
