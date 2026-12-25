@@ -1,0 +1,162 @@
+{
+  "format": "ptcg-python-train-summary-v1",
+  "completedAt": "2026-12-25T07:30:58.440Z",
+  "elapsedSeconds": 1422.26,
+  "iterationsCompletedThisLaunch": 110,
+  "hardware": {
+    "cpus": 16,
+    "cpuModel": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "platform": "Windows 11",
+    "arch": "AMD64",
+    "totalMemGiB": 31.2,
+    "bun": "1.3.14",
+    "python": "3.12.14",
+    "torch": "2.16.0+cu132",
+    "torchCuda": "13.2",
+    "torchDevice": "cuda",
+    "cudaAvailable": true,
+    "workerPoolProcesses": 12,
+    "learnerProcesses": 1,
+    "gpu": "NVIDIA GeForce RTX 5070",
+    "gpuCapability": "12.0",
+    "gpuMemoryGiB": 11.91
+  },
+  "device": "cuda",
+  "workerProcesses": 12,
+  "runs": {
+    "dragapult01-a": {
+      "status": "completed",
+      "reachedIteration": 60,
+      "totalGames": 480,
+      "totalSteps": 101659,
+      "totalSeconds": 1029.48,
+      "checkpoints": [
+        "iter-000",
+        "iter-005",
+        "iter-010",
+        "iter-015",
+        "iter-020",
+        "iter-025",
+        "iter-030",
+        "iter-035",
+        "iter-040",
+        "iter-045",
+        "iter-050",
+        "iter-055",
+        "iter-060"
+      ],
+      "decks": [
+        1,
+        1
+      ],
+      "mode": "self-play",
+      "learnerDeck": null
+    },
+    "dragapult01-b": {
+      "status": "completed",
+      "reachedIteration": 60,
+      "totalGames": 480,
+      "totalSteps": 111237,
+      "totalSeconds": 1018.97,
+      "checkpoints": [
+        "iter-000",
+        "iter-005",
+        "iter-010",
+        "iter-015",
+        "iter-020",
+        "iter-025",
+        "iter-030",
+        "iter-035",
+        "iter-040",
+        "iter-045",
+        "iter-050",
+        "iter-055",
+        "iter-060"
+      ],
+      "decks": [
+        1,
+        1
+      ],
+      "mode": "self-play",
+      "learnerDeck": null
+    },
+    "dragapult09-c": {
+      "status": "completed",
+      "reachedIteration": 60,
+      "totalGames": 480,
+      "totalSteps": 69985,
+      "totalSeconds": 1247.83,
+      "checkpoints": [
+        "iter-000",
+        "iter-005",
+        "iter-010",
+        "iter-015",
+        "iter-020",
+        "iter-025",
+        "iter-030",
+        "iter-035",
+        "iter-040",
+        "iter-045",
+        "iter-050",
+        "iter-055",
+        "iter-060"
+      ],
+      "decks": [
+        1,
+        9
+      ],
+      "mode": "asymmetric",
+      "learnerDeck": 1
+    }
+  },
+  "workers": {
+    "0": {
+      "tasks": 75,
+      "games": 75
+    },
+    "1": {
+      "tasks": 66,
+      "games": 66
+    },
+    "2": {
+      "tasks": 78,
+      "games": 78
+    },
+    "3": {
+      "tasks": 79,
+      "games": 79
+    },
+    "4": {
+      "tasks": 72,
+      "games": 72
+    },
+    "5": {
+      "tasks": 72,
+      "games": 72
+    },
+    "6": {
+      "tasks": 74,
+      "games": 74
+    },
+    "7": {
+      "tasks": 71,
+      "games": 71
+    },
+    "8": {
+      "tasks": 73,
+      "games": 73
+    },
+    "9": {
+      "tasks": 75,
+      "games": 75
+    },
+    "10": {
+      "tasks": 70,
+      "games": 70
+    },
+    "11": {
+      "tasks": 75,
+      "games": 75
+    }
+  }
+}
